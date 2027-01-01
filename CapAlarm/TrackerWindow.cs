@@ -1,0 +1,143 @@
+using System.Linq;
+using System.Numerics;
+using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Windowing;
+
+namespace CapAlarm;
+
+/// <summary>Small window that stays on screen and shows the count of everything being watched.</summary>
+public sealed class TrackerWindow : Window
+{
+    // The part after ### is the window's identity, so its place and size survive title changes.
+    private const string Id = "###CapAlarmTracker";
+    private static readonly string[] Tiers = { "Shard", "Crystal", "Cluster" };
+
+    private readonly Plugin plugin;
+
+    public TrackerWindow(Plugin plugin) : base("Cap Alarm" + Id)
+    {
+        this.plugin = plugin;
+        Size = new Vector2(280, 230);
+        SizeCondition = ImGuiCond.FirstUseEver;
+        SizeConstraints = new WindowSizeConstraints
+        {
+            MinimumSize = new Vector2(140, 60),
+            MaximumSize = new Vector2(float.MaxValue, float.MaxValue),
+        };
+
+        // It stays up during play, so Escape shouldn't close it.
+        RespectCloseHotkey = false;
+        DisableWindowSounds = true;
+        IsOpen = plugin.Config.ShowTracker;
+    }
+
+    private Configuration Config => plugin.Config;
+
+    // Only skips drawing, so the window comes back by itself when the duty ends.
+    public override bool DrawConditions() =>
+        Plugin.ClientState.IsLoggedIn && !(Config.HideTrackerInDuty && Plugin.InDuty);
+
+    public override void OnOpen() => Remember(true);
+
+    public override void OnClose() => Remember(false);
+
+    public override void PreDraw()
+    {
+        // The title is all that shows while collapsed, so it carries the summary.
+        var near = CountNearCap();
+        WindowName = (near > 0 ? $"Cap Alarm: {near} near cap" : "Cap Alarm") + Id;
+    }
+
+    public override void Draw()
+    {
+        var hasCrystals = Crystals.All.Any(IsTracked);
+        var hasItems = Config.CustomItems.Count > 0;
+
+        if (!hasCrystals && !hasItems)
+        {
+            ImGui.TextWrapped("Nothing tracked. Type /capalarm to choose items.");
+            return;
+        }
+
+        if (hasCrystals && ImGui.CollapsingHeader("Crystals", ImGuiTreeNodeFlags.DefaultOpen))
+            DrawCrystals();
+        if (hasItems && ImGui.CollapsingHeader("Other items", ImGuiTreeNodeFlags.DefaultOpen))
+            DrawItems();
+    }
+
+    private void DrawCrystals()
+    {
+        // Leave out any row or column that has nothing tracked in it.
+        var tiers = Enumerable.Range(0, Tiers.Length)
+            .Where(t => Crystals.Elements.Any(e => IsTracked(Crystals.ItemId(t, e.Offset))))
+            .ToList();
+
+        if (!ImGui.BeginTable("crystals", tiers.Count + 1, ImGuiTableFlags.RowBg | ImGuiTableFlags.SizingStretchSame))
+            return;
+
+        ImGui.TableSetupColumn("##element");
+        foreach (var tier in tiers)
+            ImGui.TableSetupColumn(Tiers[tier]);
+        ImGui.TableHeadersRow();
+
+        foreach (var (name, offset) in Crystals.Elements)
+        {
+            if (!tiers.Any(t => IsTracked(Crystals.ItemId(t, offset))))
+                continue;
+
+            ImGui.TableNextRow();
+            ImGui.TableNextColumn();
+            ImGui.TextUnformatted(name);
+
+            foreach (var tier in tiers)
+            {
+                ImGui.TableNextColumn();
+                var id = Crystals.ItemId(tier, offset);
+                if (IsTracked(id))
+                    CountText.Draw(plugin.Counts, id, Config.CrystalWarnAt, Plugin.CrystalCap);
+            }
+        }
+
+        ImGui.EndTable();
+    }
+
+    private void DrawItems()
+    {
+        if (!ImGui.BeginTable("items", 2, ImGuiTableFlags.RowBg))
+            return;
+
+        ImGui.TableSetupColumn("Item", ImGuiTableColumnFlags.WidthStretch);
+        ImGui.TableSetupColumn("Count", ImGuiTableColumnFlags.WidthFixed);
+
+        foreach (var item in Config.CustomItems)
+        {
+            ImGui.TableNextRow();
+            ImGui.TableNextColumn();
+            ImGui.TextUnformatted(Plugin.ItemName(item.ItemId));
+            ImGui.TableNextColumn();
+            CountText.Draw(plugin.Counts, item.ItemId, item.WarnAt, item.Cap);
+            ImGui.SameLine(0, 0);
+            ImGui.TextDisabled($" / {item.Cap:N0}");
+        }
+
+        ImGui.EndTable();
+    }
+
+    private bool IsTracked(uint crystalId) => !Config.MutedCrystals.Contains(crystalId);
+
+    private int CountNearCap() =>
+        Crystals.All.Count(id => IsTracked(id) && IsNear(id, Config.CrystalWarnAt, Plugin.CrystalCap))
+        + Config.CustomItems.Count(item => IsNear(item.ItemId, item.WarnAt, item.Cap));
+
+    private bool IsNear(uint itemId, int warnAt, int cap) =>
+        plugin.Counts.TryGetValue(itemId, out var count)
+        && AlertTracker.LevelFor(count, warnAt, cap) != AlertLevel.None;
+
+    private void Remember(bool open)
+    {
+        if (Config.ShowTracker == open)
+            return;
+        Config.ShowTracker = open;
+        Config.Save();
+    }
+}
