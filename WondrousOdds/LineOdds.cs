@@ -4,12 +4,15 @@ using System.Numerics;
 namespace WondrousOdds;
 
 /// <summary>
-/// Exact odds of three lines on the 4x4 board. Bit 0 is the top left square, bit 15 the bottom right.
+/// Exact odds of 1, 2 and 3 lines on the 4x4 board. Bit 0 is the top left square, bit 15 the bottom right.
 /// Each new sticker lands on a random empty square, so every way to fill up to nine is equally likely.
 /// </summary>
 public static class LineOdds
 {
     public const int FullBoard = 9;
+
+    /// <summary>The most lines nine stickers can make.</summary>
+    public const int MaxLines = 3;
 
     private static readonly int[] Lines =
     {
@@ -18,30 +21,33 @@ public static class LineOdds
         0x8421, 0x1248,                 // diagonals
     };
 
-    private static readonly int[] FullBoards = Enumerable.Range(0, 1 << 16)
+    private static readonly (int Board, int LineCount)[] FullBoards = Enumerable.Range(0, 1 << 16)
         .Where(board => BitOperations.PopCount((uint)board) == FullBoard)
+        .Select(board => (board, Lines.Count(line => (board & line) == line)))
         .ToArray();
 
     /// <summary>
-    /// Chance after a reroll. It moves every sticker to random squares, so the final board is as random
-    /// as one started from empty, however many stickers there are.
+    /// Average chances after a shuffle. It moves every sticker to random squares, so the final board is as
+    /// random as one started from empty, however many stickers there are.
     /// </summary>
-    public static double AfterReroll { get; } = ThreeLines(0)!.Value;
+    public static double[] AfterShuffle { get; } = For(0)!;
 
-    /// <summary>Chance from 0 to 1, or null if the board has more than nine stickers.</summary>
-    public static double? ThreeLines(int stickers)
+    /// <summary>
+    /// Chances from 0 to 1 of at least 1, 2 and 3 lines, or null if the board has more than nine stickers.
+    /// </summary>
+    public static double[]? For(int stickers)
     {
         var total = 0;
-        var wins = 0;
-        foreach (var board in FullBoards)
+        var wins = new int[MaxLines];
+        foreach (var (board, lineCount) in FullBoards)
         {
             if ((board & stickers) != stickers)
                 continue;
             total++;
-            if (Lines.Count(line => (board & line) == line) >= 3)
-                wins++;
+            for (var i = 0; i < lineCount; i++)
+                wins[i]++;
         }
 
-        return total == 0 ? null : (double)wins / total;
+        return total == 0 ? null : wins.Select(count => (double)count / total).ToArray();
     }
 }

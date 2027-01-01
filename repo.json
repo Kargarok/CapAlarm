@@ -28,8 +28,8 @@
     "Author": "Kargarok",
     "Name": "Wondrous Odds",
     "InternalName": "WondrousOdds",
-    "AssemblyVersion": "1.1.0.0",
-    "Description": "Shows your chance of finishing three lines, now and after a reroll, inside the Wondrous Tails book, under its help text. There is nothing to set up.",
+    "AssemblyVersion": "1.2.0.0",
+    "Description": "Shows your chances of finishing 1, 2 and 3 lines, now and after a shuffle, inside the Wondrous Tails book, under its help text. There is nothing to set up.",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/Kargarok/FFXIV-Plugins",
     "Tags": [
@@ -42,11 +42,11 @@
     "LoadSync": false,
     "CanUnloadAsync": false,
     "LoadPriority": 0,
-    "Punchline": "Shows your chance of three lines in Wondrous Tails.",
+    "Punchline": "Shows your chances of 1, 2 and 3 lines in Wondrous Tails.",
     "AcceptsFeedback": true,
-    "LastUpdate": 1798821251,
-    "DownloadLinkInstall": "https://raw.githubusercontent.com/Kargarok/FFXIV-Plugins/main/dist/WondrousOdds-1.1.0.0.zip",
-    "DownloadLinkUpdate": "https://raw.githubusercontent.com/Kargarok/FFXIV-Plugins/main/dist/WondrousOdds-1.1.0.0.zip",
-    "DownloadLinkTesting": "https://raw.githubusercontent.com/Kargarok/FFXIV-Plugins/main/dist/WondrousOdds-1.1.0.0.zip"
+    "LastUpdate": 1798822187,
+    "DownloadLinkInstall": "https://raw.githubusercontent.com/Kargarok/FFXIV-Plugins/main/dist/WondrousOdds-1.2.0.0.zip",
+    "DownloadLinkUpdate": "https://raw.githubusercontent.com/Kargarok/FFXIV-Plugins/main/dist/WondrousOdds-1.2.0.0.zip",
+    "DownloadLinkTesting": "https://raw.githubusercontent.com/Kargarok/FFXIV-Plugins/main/dist/WondrousOdds-1.2.0.0.zip"
   }
 ]

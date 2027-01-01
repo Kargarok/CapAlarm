@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Generic;
 using System.Numerics;
-using System.Text;
 using Dalamud.Game.Addon.Lifecycle;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using Dalamud.IoC;
@@ -9,10 +7,11 @@ using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
+using Lumina.Text;
 
 namespace WondrousOdds;
 
-/// <summary>Adds the chance of three lines, now and after a reroll, under the help text in the Wondrous Tails book.</summary>
+/// <summary>Adds the chances of 1, 2 and 3 lines, now and after a shuffle, under the help text in the Wondrous Tails book.</summary>
 public sealed unsafe class Plugin : IDalamudPlugin
 {
     private const string BookWindow = "WeeklyBingo";
@@ -20,8 +19,9 @@ public sealed unsafe class Plugin : IDalamudPlugin
     // The dark box at the bottom left: "Complete a task to receive a seal..."
     private const uint HelpTextNodeId = 34;
 
-    // The game's own line break code.
-    private static readonly byte[] LineBreak = { 0x02, 0x10, 0x01, 0x03 };
+    // Text colors as 0xAARRGGBB, for a chance above or below the shuffle average.
+    private const uint Better = 0xFF7FE07F;
+    private const uint Worse = 0xFFFFA83C;
 
     [PluginService] private static IAddonLifecycle AddonLifecycle { get; set; } = null!;
     [PluginService] private static IFramework Framework { get; set; } = null!;
@@ -64,7 +64,7 @@ public sealed unsafe class Plugin : IDalamudPlugin
             gameText = current.ToArray();
 
         // SetText needs the trailing zero.
-        node->SetText([.. gameText, .. LineBreak, .. EncodeLines(Describe(stickers)), 0]);
+        node->SetText([.. gameText, .. Describe(stickers), 0]);
         shownText = node->NodeText.AsSpan().ToArray();
         shownStickers = stickers;
     }
@@ -74,19 +74,6 @@ public sealed unsafe class Plugin : IDalamudPlugin
         var node = FindHelpText((AtkUnitBase*)GameGui.GetAddonByName(BookWindow).Address);
         if (node != null && shownText.Length > 0 && node->NodeText.AsSpan().SequenceEqual(shownText))
             node->SetText([.. gameText, 0]);
-    }
-
-    private static byte[] EncodeLines(string text)
-    {
-        var bytes = new List<byte>();
-        foreach (var line in text.Split('\n'))
-        {
-            if (bytes.Count > 0)
-                bytes.AddRange(LineBreak);
-            bytes.AddRange(Encoding.UTF8.GetBytes(line));
-        }
-
-        return bytes.ToArray();
     }
 
     private static AtkTextNode* FindHelpText(AtkUnitBase* book) =>
@@ -109,16 +96,29 @@ public sealed unsafe class Plugin : IDalamudPlugin
         return BitOperations.PopCount((uint)stickers) == player->WeeklyBingoNumPlacedStickers ? stickers : -1;
     }
 
-    private static string Describe(int stickers)
+    /// <summary>The added lines, in the game's text format.</summary>
+    private static byte[] Describe(int stickers)
     {
-        if (stickers < 0 || LineOdds.ThreeLines(stickers) is not { } chance)
-            return "Chance of 3 lines: couldn't read the book";
+        var text = new SeStringBuilder().AppendNewLine();
+        if (stickers < 0 || LineOdds.For(stickers) is not { } chances)
+            return text.Append("Line Chances: couldn't read the book").ToArray();
 
-        // The game only allows a reroll with 3 to 7 seals.
-        var canReroll = BitOperations.PopCount((uint)stickers) is >= 3 and <= 7;
-        return $"Chance of 3 lines: {Percent(chance)}\n"
-               + $"Chance if you reroll: {Percent(LineOdds.AfterReroll)}{(canReroll ? "" : " (needs 3-7 seals)")}";
+        text.Append("Line Chances:");
+        for (var i = 0; i < chances.Length; i++)
+        {
+            var average = LineOdds.AfterShuffle[i];
+            text.Append("  ");
+            if (chances[i] == average)
+                text.Append(Percent(chances[i]));
+            else
+                text.PushColorBgra(chances[i] > average ? Better : Worse).Append(Percent(chances[i])).PopColor();
+        }
+
+        text.AppendNewLine().Append("Shuffle Average:");
+        foreach (var average in LineOdds.AfterShuffle)
+            text.Append("  ").Append(Percent(average));
+        return text.ToArray();
     }
 
-    private static string Percent(double chance) => $"{chance * 100:0.##}%";
+    private static string Percent(double chance) => $"{chance * 100:F2}%";
 }

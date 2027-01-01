@@ -3,7 +3,7 @@
 Dalamud plugins for Final Fantasy XIV.
 
 - **Cap Alarm** plays an alarm when a shard, crystal or cluster is close to its 9,999 cap, and again when it is full. You can also watch any other item.
-- **Wondrous Odds** shows your chance of three lines inside the Wondrous Tails book, now and after a reroll.
+- **Wondrous Odds** shows your chances of 1, 2 and 3 lines inside the Wondrous Tails book, now and after a shuffle.
 
 ## Install
 
@@ -23,7 +23,7 @@ The tracker window shows the counts of everything you are tracking. It is off un
 
 ## Wondrous Odds
 
-Open the Wondrous Tails book. The odds are at the bottom left, under the help text. There are no settings or commands.
+Open the Wondrous Tails book. The odds are at the bottom left, under the help text. Each row lists the chances of at least 1, 2 and 3 lines. Green is better than the shuffle average and orange is worse. There are no settings or commands.
 
 ## Publishing a new version
 

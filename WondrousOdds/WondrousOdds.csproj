@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
   <PropertyGroup>
-    <Version>1.1.0.0</Version>
+    <Version>1.2.0.0</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Author>Kargarok</Author>
     <RepoUrl>https://github.com/Kargarok/FFXIV-Plugins</RepoUrl>
     <Name>Wondrous Odds</Name>
-    <Punchline>Shows your chance of three lines in Wondrous Tails.</Punchline>
-    <Description>Shows your chance of finishing three lines, now and after a reroll, inside the Wondrous Tails book, under its help text. There is nothing to set up.</Description>
+    <Punchline>Shows your chances of 1, 2 and 3 lines in Wondrous Tails.</Punchline>
+    <Description>Shows your chances of finishing 1, 2 and 3 lines, now and after a shuffle, inside the Wondrous Tails book, under its help text. There is nothing to set up.</Description>
     <Tags>wondrous tails;khloe;odds</Tags>
   </PropertyGroup>
 </Project>
