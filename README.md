@@ -15,7 +15,7 @@ A Dalamud plugin for Final Fantasy XIV. It plays an alarm when a shard, crystal 
 
 ## Tracker window
 
-It shows the counts of everything you are tracking. It is off until you tick "Show the tracker window" in `/capalarm`, or type `/capalarm tracker`. It is hidden in duties unless you untick "Hide the tracker window in duties".
+It shows the counts of everything you are tracking. It is off until you tick "Show the tracker window" in `/capalarm`, or type `/capalarm tracker`. It is hidden in duties unless you untick "Hide the tracker window in duties". The gear in its title bar opens the settings.
 
 ## Publishing a new version
 

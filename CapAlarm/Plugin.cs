@@ -109,7 +109,7 @@ public sealed unsafe class Plugin : IDalamudPlugin
             ToggleWindow();
     }
 
-    private void ToggleWindow() => window.Toggle();
+    public void ToggleWindow() => window.Toggle();
 
     private void OnLogout(int type, int code)
     {

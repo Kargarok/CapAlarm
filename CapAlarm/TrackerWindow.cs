@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
 using Dalamud.Interface.Windowing;
 
 namespace CapAlarm;
@@ -29,6 +30,15 @@ public sealed class TrackerWindow : Window
         RespectCloseHotkey = false;
         DisableWindowSounds = true;
         IsOpen = plugin.Config.ShowTracker;
+
+        // In the title bar, so it takes no room and still works while collapsed.
+        TitleBarButtons.Add(new TitleBarButton
+        {
+            Icon = FontAwesomeIcon.Cog,
+            IconOffset = new Vector2(2, 1),
+            Click = _ => plugin.ToggleWindow(),
+            ShowTooltip = () => ImGui.SetTooltip("Cap Alarm settings"),
+        });
     }
 
     private Configuration Config => plugin.Config;
