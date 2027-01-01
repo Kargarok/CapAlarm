@@ -1,6 +1,9 @@
-# Cap Alarm
+# FFXIV plugins
 
-A Dalamud plugin for Final Fantasy XIV. It plays an alarm when a shard, crystal or cluster is close to its 9,999 cap, and again when it is full. You can also watch any other item.
+Dalamud plugins for Final Fantasy XIV.
+
+- **Cap Alarm** plays an alarm when a shard, crystal or cluster is close to its 9,999 cap, and again when it is full. You can also watch any other item.
+- **Wondrous Odds** shows your chance of three lines inside the Wondrous Tails book, now and after a reroll.
 
 ## Install
 
@@ -10,13 +13,18 @@ A Dalamud plugin for Final Fantasy XIV. It plays an alarm when a shard, crystal 
    ```
    https://raw.githubusercontent.com/Kargarok/CapAlarm/main/repo.json
    ```
-3. Type `/xlplugins`, search for **Cap Alarm**, and install it.
-4. Type `/capalarm` to open it.
+3. Type `/xlplugins`, search for the plugin by name, and install it.
 
-## Tracker window
+## Cap Alarm
 
-It shows the counts of everything you are tracking. It is off until you tick "Show the tracker window" in `/capalarm`, or type `/capalarm tracker`. It is hidden in duties unless you untick "Hide the tracker window in duties". The gear in its title bar opens the settings.
+Type `/capalarm` to open it.
+
+The tracker window shows the counts of everything you are tracking. It is off until you tick "Show the tracker window" in `/capalarm`, or type `/capalarm tracker`. It is hidden in duties unless you untick "Hide the tracker window in duties". The gear in its title bar opens the settings.
+
+## Wondrous Odds
+
+Open the Wondrous Tails book. The odds are at the bottom left, under the help text. There are no settings or commands.
 
 ## Publishing a new version
 
-Raise `<Version>` in `CapAlarm/CapAlarm.csproj`, then run `./publish.sh CapAlarm` with the .NET 10 SDK installed and `DALAMUD_HOME` set to a folder of Dalamud files. Commit the result to `main`.
+Raise `<Version>` in the plugin's `.csproj`, then run `./publish.sh <plugin>` (`CapAlarm` or `WondrousOdds`) with the .NET 10 SDK installed and `DALAMUD_HOME` set to a folder of Dalamud files. Commit the result to `main`.

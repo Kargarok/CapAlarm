@@ -23,5 +23,30 @@
     "DownloadLinkInstall": "https://raw.githubusercontent.com/Kargarok/CapAlarm/main/dist/CapAlarm-1.3.0.0.zip",
     "DownloadLinkUpdate": "https://raw.githubusercontent.com/Kargarok/CapAlarm/main/dist/CapAlarm-1.3.0.0.zip",
     "DownloadLinkTesting": "https://raw.githubusercontent.com/Kargarok/CapAlarm/main/dist/CapAlarm-1.3.0.0.zip"
+  },
+  {
+    "Author": "Kargarok",
+    "Name": "Wondrous Odds",
+    "InternalName": "WondrousOdds",
+    "AssemblyVersion": "1.1.0.0",
+    "Description": "Shows your chance of finishing three lines, now and after a reroll, inside the Wondrous Tails book, under its help text. There is nothing to set up.",
+    "ApplicableVersion": "any",
+    "RepoUrl": "https://github.com/Kargarok/CapAlarm",
+    "Tags": [
+      "wondrous tails",
+      "khloe",
+      "odds"
+    ],
+    "DalamudApiLevel": 15,
+    "LoadRequiredState": 0,
+    "LoadSync": false,
+    "CanUnloadAsync": false,
+    "LoadPriority": 0,
+    "Punchline": "Shows your chance of three lines in Wondrous Tails.",
+    "AcceptsFeedback": true,
+    "LastUpdate": 1798821251,
+    "DownloadLinkInstall": "https://raw.githubusercontent.com/Kargarok/CapAlarm/main/dist/WondrousOdds-1.1.0.0.zip",
+    "DownloadLinkUpdate": "https://raw.githubusercontent.com/Kargarok/CapAlarm/main/dist/WondrousOdds-1.1.0.0.zip",
+    "DownloadLinkTesting": "https://raw.githubusercontent.com/Kargarok/CapAlarm/main/dist/WondrousOdds-1.1.0.0.zip"
   }
 ]
