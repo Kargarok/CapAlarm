@@ -11,7 +11,7 @@ Dalamud plugins for Final Fantasy XIV.
 2. Under **Custom Plugin Repositories**, paste this link, press **+**, then save:
 
    ```
-   https://raw.githubusercontent.com/Kargarok/CapAlarm/main/repo.json
+   https://raw.githubusercontent.com/Kargarok/FFXIV-Plugins/main/repo.json
    ```
 3. Type `/xlplugins`, search for the plugin by name, and install it.
 

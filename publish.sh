@@ -19,7 +19,7 @@ zip_path.parent.mkdir(exist_ok=True)
 shutil.copyfile(out / "latest.zip", zip_path)
 
 # The file name holds the version, so a cached older zip is never served as the new one.
-url = f"https://raw.githubusercontent.com/Kargarok/CapAlarm/main/{zip_path.as_posix()}"
+url = f"https://raw.githubusercontent.com/Kargarok/FFXIV-Plugins/main/{zip_path.as_posix()}"
 manifest |= {
     "LastUpdate": int(time.time()),
     "DownloadLinkInstall": url,
