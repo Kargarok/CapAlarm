@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <Version>1.2.0.0</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Author>Kargarok</Author>
+    <RepoUrl>https://github.com/Kargarok/CapAlarm</RepoUrl>
+    <Name>Cap Alarm</Name>
+    <Punchline>Warns you before shards, crystals and clusters overcap.</Punchline>
+    <Description>Plays an alarm when a shard, crystal or cluster is close to its 9,999 cap, and again when it is full. You can also watch any other item. Open with /capalarm.</Description>
+    <Tags>inventory;crystals;alarm</Tags>
+  </PropertyGroup>
+</Project>
