@@ -48,5 +48,31 @@
     "DownloadLinkInstall": "https://raw.githubusercontent.com/Kargarok/FFXIV-Plugins/main/dist/CapAlarm-1.5.0.0.zip",
     "DownloadLinkUpdate": "https://raw.githubusercontent.com/Kargarok/FFXIV-Plugins/main/dist/CapAlarm-1.5.0.0.zip",
     "DownloadLinkTesting": "https://raw.githubusercontent.com/Kargarok/FFXIV-Plugins/main/dist/CapAlarm-1.5.0.0.zip"
+  },
+  {
+    "Author": "Kargarok",
+    "Name": "Elite Mark Map",
+    "InternalName": "EliteMarkMap",
+    "AssemblyVersion": "1.2.0.0",
+    "Description": "Hover over a weekly elite mark bill in your key items and the game's map opens on the mark's zone, with a red flag on every spot where it can spawn. The flags stay until the mark is dead. Aetherytes on the map work as usual. There is nothing to set up. Spawn spots come from the Hunt Helper plugin.",
+    "ApplicableVersion": "any",
+    "RepoUrl": "https://github.com/Kargarok/FFXIV-Plugins",
+    "Tags": [
+      "hunt",
+      "elite mark",
+      "mark bill",
+      "map"
+    ],
+    "DalamudApiLevel": 15,
+    "LoadRequiredState": 0,
+    "LoadSync": false,
+    "CanUnloadAsync": false,
+    "LoadPriority": 0,
+    "Punchline": "Hover over a weekly elite mark bill to see where the mark can spawn.",
+    "AcceptsFeedback": true,
+    "LastUpdate": 1798915144,
+    "DownloadLinkInstall": "https://raw.githubusercontent.com/Kargarok/FFXIV-Plugins/main/dist/EliteMarkMap-1.2.0.0.zip",
+    "DownloadLinkUpdate": "https://raw.githubusercontent.com/Kargarok/FFXIV-Plugins/main/dist/EliteMarkMap-1.2.0.0.zip",
+    "DownloadLinkTesting": "https://raw.githubusercontent.com/Kargarok/FFXIV-Plugins/main/dist/EliteMarkMap-1.2.0.0.zip"
   }
 ]
