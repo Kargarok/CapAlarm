@@ -21,7 +21,7 @@ Type `/capalarm` to open it.
 
 The tracker window shows the counts of everything you are tracking. It is off until you tick "Show the tracker window" in `/capalarm`, or type `/capalarm tracker`. It is hidden in duties unless you untick "Hide the tracker window in duties". The gear in its title bar opens the settings.
 
-The Total columns add up what you carry and what your retainers hold. They never set off the alarm. Each retainer's count is from the last time you opened it at a summoning bell. Untick "Show totals including retainers" to hide them.
+The Total columns add up what you carry and what your retainers hold. They never set off the alarm. Each retainer's count is from the last time you opened it at a summoning bell. Choose which of shards, crystals and clusters get one in `/capalarm`; only crystals do at first.
 
 ## Wondrous Odds
 

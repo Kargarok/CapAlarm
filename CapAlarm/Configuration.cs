@@ -20,7 +20,9 @@ public class Configuration : IPluginConfiguration
     public bool Enabled { get; set; } = true;
     public bool ShowTracker { get; set; }
     public bool HideTrackerInDuty { get; set; } = true;
-    public bool ShowTotals { get; set; } = true;
+    public bool ShowShardTotals { get; set; }
+    public bool ShowCrystalTotals { get; set; } = true;
+    public bool ShowClusterTotals { get; set; }
     public int CrystalWarnAt { get; set; } = 9500;
     public HashSet<uint> MutedCrystals { get; set; } = new();
     public List<WatchedItem> CustomItems { get; set; } = new();
@@ -33,6 +35,14 @@ public class Configuration : IPluginConfiguration
 
     /// <summary>Minutes between reminders while still near the cap. 0 is off.</summary>
     public int RepeatMinutes { get; set; }
+
+    /// <summary>Tier is 0 for shards, 1 for crystals, 2 for clusters.</summary>
+    public bool ShowsTotal(int tier) => tier switch
+    {
+        0 => ShowShardTotals,
+        1 => ShowCrystalTotals,
+        _ => ShowClusterTotals,
+    };
 
     public void Save() => Plugin.PluginInterface.SavePluginConfig(this);
 }

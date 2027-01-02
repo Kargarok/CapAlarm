@@ -34,7 +34,12 @@ public sealed class MainWindow : Window
             plugin.TrackerOpen = showTracker;
         Toggle("Hide the tracker window in duties", Config.HideTrackerInDuty, v => Config.HideTrackerInDuty = v);
 
-        Toggle("Show totals including retainers", Config.ShowTotals, v => Config.ShowTotals = v);
+        ImGui.TextUnformatted("Show totals including retainers for:");
+        Toggle("Shards", Config.ShowShardTotals, v => Config.ShowShardTotals = v);
+        ImGui.SameLine();
+        Toggle("Crystals", Config.ShowCrystalTotals, v => Config.ShowCrystalTotals = v);
+        ImGui.SameLine();
+        Toggle("Clusters", Config.ShowClusterTotals, v => Config.ShowClusterTotals = v);
 
         if (ImGui.CollapsingHeader("Shards, crystals and clusters", ImGuiTreeNodeFlags.DefaultOpen))
             DrawCrystals();
@@ -49,7 +54,8 @@ public sealed class MainWindow : Window
         Number("Warn me at (out of 9,999)", Config.CrystalWarnAt, 1, Plugin.CrystalCap, v => Config.CrystalWarnAt = v);
         ImGui.TextDisabled("Untick any you don't want an alarm for.");
 
-        if (Config.ShowTotals)
+        var totals = Enumerable.Range(0, 3).Where(Config.ShowsTotal).ToList();
+        if (totals.Count > 0)
         {
             ImGui.TextWrapped(plugin.RetainersCounted == 0
                 ? "Total is you plus your retainers. No retainers found yet: open each one once at a summoning bell."
@@ -57,17 +63,17 @@ public sealed class MainWindow : Window
                   + "If one is missing, open it once.");
         }
 
-        // Different IDs, so each layout keeps its own column widths.
-        var (tableId, columns) = Config.ShowTotals ? ("crystalsTotals", 7) : ("crystals", 4);
         if (!ImGui.BeginTable(
-                tableId, columns, ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.SizingStretchProp))
+                "crystals" + string.Concat(totals), // Each layout keeps its own column widths.
+                4 + totals.Count,
+                ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.SizingStretchProp))
             return;
 
         ImGui.TableSetupColumn("Element");
         for (var tier = 0; tier < 3; tier++)
         {
             ImGui.TableSetupColumn(Crystals.Tiers[tier]);
-            if (Config.ShowTotals)
+            if (Config.ShowsTotal(tier))
                 ImGui.TableSetupColumn($"Total##{tier}");
         }
 
@@ -98,7 +104,7 @@ public sealed class MainWindow : Window
                 ImGui.SameLine();
                 CountText.Draw(plugin.Counts, id, Config.CrystalWarnAt, Plugin.CrystalCap);
 
-                if (Config.ShowTotals)
+                if (Config.ShowsTotal(tier))
                 {
                     ImGui.TableNextColumn();
                     CountText.DrawTotal(plugin.Totals, id);
