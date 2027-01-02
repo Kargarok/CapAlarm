@@ -12,6 +12,8 @@ public static class Crystals
         ("Fire", 0), ("Water", 5), ("Wind", 2), ("Earth", 3), ("Ice", 1), ("Lightning", 4),
     };
 
+    public static readonly string[] Tiers = { "Shard", "Crystal", "Cluster" };
+
     public static readonly IReadOnlyList<uint> All =
         Enumerable.Range((int)Plugin.FirstCrystalId, (int)(Plugin.LastCrystalId - Plugin.FirstCrystalId + 1))
             .Select(id => (uint)id)

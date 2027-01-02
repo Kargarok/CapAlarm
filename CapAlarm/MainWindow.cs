@@ -17,7 +17,7 @@ public sealed class MainWindow : Window
     public MainWindow(Plugin plugin) : base("Cap Alarm###CapAlarmMain")
     {
         this.plugin = plugin;
-        Size = new Vector2(480, 560);
+        Size = new Vector2(520, 600);
         SizeCondition = ImGuiCond.FirstUseEver;
     }
 
@@ -34,6 +34,8 @@ public sealed class MainWindow : Window
             plugin.TrackerOpen = showTracker;
         Toggle("Hide the tracker window in duties", Config.HideTrackerInDuty, v => Config.HideTrackerInDuty = v);
 
+        Toggle("Show totals including retainers", Config.ShowTotals, v => Config.ShowTotals = v);
+
         if (ImGui.CollapsingHeader("Shards, crystals and clusters", ImGuiTreeNodeFlags.DefaultOpen))
             DrawCrystals();
         if (ImGui.CollapsingHeader("Other items", ImGuiTreeNodeFlags.DefaultOpen))
@@ -47,13 +49,28 @@ public sealed class MainWindow : Window
         Number("Warn me at (out of 9,999)", Config.CrystalWarnAt, 1, Plugin.CrystalCap, v => Config.CrystalWarnAt = v);
         ImGui.TextDisabled("Untick any you don't want an alarm for.");
 
-        if (!ImGui.BeginTable("crystals", 4, ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV))
+        if (Config.ShowTotals)
+        {
+            ImGui.TextWrapped(plugin.RetainersCounted == 0
+                ? "Total is you plus your retainers. No retainers found yet: open each one once at a summoning bell."
+                : $"Total is you plus {plugin.RetainersCounted} retainer(s), as last seen at a summoning bell. "
+                  + "If one is missing, open it once.");
+        }
+
+        // Different IDs, so each layout keeps its own column widths.
+        var (tableId, columns) = Config.ShowTotals ? ("crystalsTotals", 7) : ("crystals", 4);
+        if (!ImGui.BeginTable(
+                tableId, columns, ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.SizingStretchProp))
             return;
 
         ImGui.TableSetupColumn("Element");
-        ImGui.TableSetupColumn("Shard");
-        ImGui.TableSetupColumn("Crystal");
-        ImGui.TableSetupColumn("Cluster");
+        for (var tier = 0; tier < 3; tier++)
+        {
+            ImGui.TableSetupColumn(Crystals.Tiers[tier]);
+            if (Config.ShowTotals)
+                ImGui.TableSetupColumn($"Total##{tier}");
+        }
+
         ImGui.TableHeadersRow();
 
         foreach (var (name, offset) in Crystals.Elements)
@@ -80,6 +97,12 @@ public sealed class MainWindow : Window
 
                 ImGui.SameLine();
                 CountText.Draw(plugin.Counts, id, Config.CrystalWarnAt, Plugin.CrystalCap);
+
+                if (Config.ShowTotals)
+                {
+                    ImGui.TableNextColumn();
+                    CountText.DrawTotal(plugin.Totals, id);
+                }
             }
         }
 

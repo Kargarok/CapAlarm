@@ -31,4 +31,13 @@ public static class CountText
                 break;
         }
     }
+
+    /// <summary>Draws a total. It has no cap, so it is never coloured.</summary>
+    public static void DrawTotal(IReadOnlyDictionary<uint, int> totals, uint itemId)
+    {
+        if (totals.TryGetValue(itemId, out var total))
+            ImGui.TextUnformatted($"{total:N0}");
+        else
+            ImGui.TextDisabled("-");
+    }
 }

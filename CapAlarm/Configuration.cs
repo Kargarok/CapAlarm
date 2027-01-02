@@ -20,6 +20,7 @@ public class Configuration : IPluginConfiguration
     public bool Enabled { get; set; } = true;
     public bool ShowTracker { get; set; }
     public bool HideTrackerInDuty { get; set; } = true;
+    public bool ShowTotals { get; set; } = true;
     public int CrystalWarnAt { get; set; } = 9500;
     public HashSet<uint> MutedCrystals { get; set; } = new();
     public List<WatchedItem> CustomItems { get; set; } = new();
