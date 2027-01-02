@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Dalamud.Game.ClientState.Conditions;
 using Dalamud.IoC;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
@@ -19,23 +20,22 @@ public sealed unsafe class Plugin : IDalamudPlugin
     private const string MapWindow = "AreaMap";
     private const uint SpotIcon = 60561; // the red map flag
     private const byte EliteBill = 2;    // MobHuntOrderType.Type: 1 is daily, 2 is weekly elite
-    private const int OpenTimeout = 300; // frames to wait for the map window
 
     [PluginService] private static IFramework Framework { get; set; } = null!;
     [PluginService] private static IGameGui GameGui { get; set; } = null!;
     [PluginService] private static IDataManager DataManager { get; set; } = null!;
+    [PluginService] private static IClientState ClientState { get; set; } = null!;
+    [PluginService] private static ICondition Condition { get; set; } = null!;
     [PluginService] private static IChatGui Chat { get; set; } = null!;
     [PluginService] private static IPluginLog Log { get; set; } = null!;
 
-    private sealed record Mark(uint NameId, string Name, uint MapId, uint TerritoryId, string Zone);
+    private sealed record Mark(byte Bill, int Kills, uint NameId, string Name, uint MapId, uint TerritoryId, string Zone);
 
     private readonly Dictionary<uint, byte> eliteBills; // key item id -> the game's index for that bill
     private uint hoveredItem;
     private Vector2 cursorOnMap = new(float.NaN); // where the cursor was when the map was last open
 
-    private Mark? shown;    // the mark whose spots belong on the map now
-    private bool mapOpened; // whether the map window has appeared for it yet
-    private int framesWaited;
+    private Mark? shown; // the mark whose spots belong on its zone's map
 
     public Plugin()
     {
@@ -53,6 +53,10 @@ public sealed unsafe class Plugin : IDalamudPlugin
 
     private void OnUpdate(IFramework framework)
     {
+        // The game's data is not reliable on a loading screen.
+        if (Condition[ConditionFlag.BetweenAreas] || Condition[ConditionFlag.BetweenAreas51])
+            return;
+
         var window = (AtkUnitBase*)GameGui.GetAddonByName(MapWindow).Address;
         var mapVisible = window != null && window->IsVisible;
         var input = UIInputData.Instance();
@@ -90,6 +94,8 @@ public sealed unsafe class Plugin : IDalamudPlugin
         }
 
         return new Mark(
+            bill,
+            hunt->GetKillCount(bill, 0),
             target.Name.RowId,
             target.Name.Value.Singular.ExtractText(),
             map.RowId,
@@ -106,31 +112,36 @@ public sealed unsafe class Plugin : IDalamudPlugin
         if (SpawnPoints.For(mark.NameId).Count == 0)
             Chat.Print($"{mark.Name} is in {mark.Zone}, but Elite Mark Map has no spawn spots for it yet.", "Elite Mark Map");
 
+        ClearSpots();
         agent->OpenMap(mark.MapId, mark.TerritoryId, mark.Name, MapType.Centered);
         shown = mark;
-        mapOpened = false;
-        framesWaited = 0;
     }
 
-    /// <summary>Keeps the spots on the map for as long as it stays open. The game drops them whenever it redraws a map.</summary>
+    /// <summary>
+    /// Keeps the spots on the zone's map until the mark is dead, also after a teleport or when the map is reopened.
+    /// The game drops them whenever it redraws a map.
+    /// </summary>
     private void UpdateSpots(bool mapVisible)
     {
         if (shown == null)
             return;
 
-        if (!mapVisible)
+        if (!ClientState.IsLoggedIn || IsDone(shown))
         {
-            if (mapOpened)
-                ClearSpots();
-            else if (++framesWaited > OpenTimeout)
-                shown = null;
+            ClearSpots();
             return;
         }
 
-        mapOpened = true;
         var agent = AgentMap.Instance();
-        if (agent->SelectedMapId == shown.MapId && !HasSpots(agent))
+        if (mapVisible && agent->SelectedMapId == shown.MapId && !HasSpots(agent))
             PlaceSpots(agent, shown);
+    }
+
+    // The game keeps the old kill count after a bill is finished, so compare it with the count at the time of the hover.
+    private static bool IsDone(Mark mark)
+    {
+        var hunt = MobHunt.Instance();
+        return !hunt->IsMarkBillObtained(mark.Bill) || hunt->GetKillCount(mark.Bill, 0) > mark.Kills;
     }
 
     private static bool HasSpots(AgentMap* agent)

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
   <PropertyGroup>
-    <Version>1.1.0.0</Version>
+    <Version>1.2.0.0</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Author>Kargarok</Author>
     <RepoUrl>https://github.com/Kargarok/FFXIV-Plugins</RepoUrl>
     <Name>Elite Mark Map</Name>
     <Punchline>Hover over a weekly elite mark bill to see where the mark can spawn.</Punchline>
-    <Description>Hover over a weekly elite mark bill in your key items and the game's map opens on the mark's zone, with a red flag on every spot where it can spawn. Aetherytes on the map work as usual. There is nothing to set up. Spawn spots come from the Hunt Helper plugin.</Description>
+    <Description>Hover over a weekly elite mark bill in your key items and the game's map opens on the mark's zone, with a red flag on every spot where it can spawn. The flags stay until the mark is dead. Aetherytes on the map work as usual. There is nothing to set up. Spawn spots come from the Hunt Helper plugin.</Description>
     <Tags>hunt;elite mark;mark bill;map</Tags>
   </PropertyGroup>
   <ItemGroup>
