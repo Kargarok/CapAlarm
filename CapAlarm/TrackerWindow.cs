@@ -54,7 +54,9 @@ public sealed class TrackerWindow : Window
         WindowName = (near > 0 ? $"Cap Alarm: {near} near cap" : "Cap Alarm") + Id;
 
         // The total columns need room, so a window saved at the old narrow size grows to fit them.
-        var width = Config.ShowTotals ? Math.Max(140, 80 + (115 * TrackedTiers().Count)) : 140;
+        var tiers = TrackedTiers();
+        var totals = tiers.Count(Config.ShowsTotal);
+        var width = totals > 0 ? Math.Max(140, 80 + (50 * tiers.Count) + (65 * totals)) : 140;
         SizeConstraints = new WindowSizeConstraints
         {
             MinimumSize = new Vector2(width, 60),
@@ -83,15 +85,17 @@ public sealed class TrackerWindow : Window
     {
         // Leave out any row or column that has nothing tracked in it.
         var tiers = TrackedTiers();
-        var columns = 1 + (tiers.Count * (Config.ShowTotals ? 2 : 1));
-        if (!ImGui.BeginTable($"crystals{columns}", columns, ImGuiTableFlags.RowBg | ImGuiTableFlags.SizingStretchProp))
+        var totals = tiers.Where(Config.ShowsTotal).ToList();
+        var columns = 1 + tiers.Count + totals.Count;
+        var tableId = $"crystals{string.Concat(tiers)}-{string.Concat(totals)}";
+        if (!ImGui.BeginTable(tableId, columns, ImGuiTableFlags.RowBg | ImGuiTableFlags.SizingStretchProp))
             return;
 
         ImGui.TableSetupColumn("##element");
         foreach (var tier in tiers)
         {
             ImGui.TableSetupColumn(Crystals.Tiers[tier]);
-            if (Config.ShowTotals)
+            if (Config.ShowsTotal(tier))
                 ImGui.TableSetupColumn($"Total##{tier}");
         }
 
@@ -113,7 +117,7 @@ public sealed class TrackerWindow : Window
                 if (IsTracked(id))
                     CountText.Draw(plugin.Counts, id, Config.CrystalWarnAt, Plugin.CrystalCap);
 
-                if (!Config.ShowTotals)
+                if (!Config.ShowsTotal(tier))
                     continue;
                 ImGui.TableNextColumn();
                 if (IsTracked(id))
