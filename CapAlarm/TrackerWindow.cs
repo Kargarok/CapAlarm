@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
@@ -11,20 +13,14 @@ public sealed class TrackerWindow : Window
 {
     // The part after ### is the window's identity, so its place and size survive title changes.
     private const string Id = "###CapAlarmTracker";
-    private static readonly string[] Tiers = { "Shard", "Crystal", "Cluster" };
 
     private readonly Plugin plugin;
 
     public TrackerWindow(Plugin plugin) : base("Cap Alarm" + Id)
     {
         this.plugin = plugin;
-        Size = new Vector2(280, 230);
+        Size = new Vector2(420, 230);
         SizeCondition = ImGuiCond.FirstUseEver;
-        SizeConstraints = new WindowSizeConstraints
-        {
-            MinimumSize = new Vector2(140, 60),
-            MaximumSize = new Vector2(float.MaxValue, float.MaxValue),
-        };
 
         // It stays up during play, so Escape shouldn't close it.
         RespectCloseHotkey = false;
@@ -56,6 +52,14 @@ public sealed class TrackerWindow : Window
         // The title is all that shows while collapsed, so it carries the summary.
         var near = CountNearCap();
         WindowName = (near > 0 ? $"Cap Alarm: {near} near cap" : "Cap Alarm") + Id;
+
+        // The total columns need room, so a window saved at the old narrow size grows to fit them.
+        var width = Config.ShowTotals ? Math.Max(140, 80 + (115 * TrackedTiers().Count)) : 140;
+        SizeConstraints = new WindowSizeConstraints
+        {
+            MinimumSize = new Vector2(width, 60),
+            MaximumSize = new Vector2(float.MaxValue, float.MaxValue),
+        };
     }
 
     public override void Draw()
@@ -78,16 +82,19 @@ public sealed class TrackerWindow : Window
     private void DrawCrystals()
     {
         // Leave out any row or column that has nothing tracked in it.
-        var tiers = Enumerable.Range(0, Tiers.Length)
-            .Where(t => Crystals.Elements.Any(e => IsTracked(Crystals.ItemId(t, e.Offset))))
-            .ToList();
-
-        if (!ImGui.BeginTable("crystals", tiers.Count + 1, ImGuiTableFlags.RowBg | ImGuiTableFlags.SizingStretchSame))
+        var tiers = TrackedTiers();
+        var columns = 1 + (tiers.Count * (Config.ShowTotals ? 2 : 1));
+        if (!ImGui.BeginTable($"crystals{columns}", columns, ImGuiTableFlags.RowBg | ImGuiTableFlags.SizingStretchProp))
             return;
 
         ImGui.TableSetupColumn("##element");
         foreach (var tier in tiers)
-            ImGui.TableSetupColumn(Tiers[tier]);
+        {
+            ImGui.TableSetupColumn(Crystals.Tiers[tier]);
+            if (Config.ShowTotals)
+                ImGui.TableSetupColumn($"Total##{tier}");
+        }
+
         ImGui.TableHeadersRow();
 
         foreach (var (name, offset) in Crystals.Elements)
@@ -105,6 +112,12 @@ public sealed class TrackerWindow : Window
                 var id = Crystals.ItemId(tier, offset);
                 if (IsTracked(id))
                     CountText.Draw(plugin.Counts, id, Config.CrystalWarnAt, Plugin.CrystalCap);
+
+                if (!Config.ShowTotals)
+                    continue;
+                ImGui.TableNextColumn();
+                if (IsTracked(id))
+                    CountText.DrawTotal(plugin.Totals, id);
             }
         }
 
@@ -132,6 +145,11 @@ public sealed class TrackerWindow : Window
 
         ImGui.EndTable();
     }
+
+    private List<int> TrackedTiers() =>
+        Enumerable.Range(0, Crystals.Tiers.Length)
+            .Where(t => Crystals.Elements.Any(e => IsTracked(Crystals.ItemId(t, e.Offset))))
+            .ToList();
 
     private bool IsTracked(uint crystalId) => !Config.MutedCrystals.Contains(crystalId);
 

@@ -10,6 +10,7 @@ using Dalamud.Plugin.Services;
 using Dalamud.Utility;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.UI;
+using FFXIVClientStructs.FFXIV.Client.UI.Misc;
 using Lumina.Excel.Sheets;
 
 namespace CapAlarm;
@@ -40,6 +41,12 @@ public sealed unsafe class Plugin : IDalamudPlugin
 
     /// <summary>Latest counts by item ID. Empty while logged out.</summary>
     public Dictionary<uint, int> Counts { get; } = new();
+
+    /// <summary>Shards, crystals and clusters on the character plus all retainers. Never sets off the alarm.</summary>
+    public Dictionary<uint, int> Totals { get; } = new();
+
+    /// <summary>How many retainers the totals include.</summary>
+    public int RetainersCounted { get; private set; }
 
     private readonly WindowSystem windowSystem = new("CapAlarm");
     private readonly MainWindow window;
@@ -115,6 +122,8 @@ public sealed unsafe class Plugin : IDalamudPlugin
     {
         tracker.Clear();
         Counts.Clear();
+        Totals.Clear();
+        RetainersCounted = 0;
     }
 
     private void OnUpdate(IFramework framework)
@@ -181,6 +190,8 @@ public sealed unsafe class Plugin : IDalamudPlugin
                 Counts[slot->ItemId] = (int)slot->Quantity;
         }
 
+        ReadTotals(manager);
+
         foreach (var item in Config.CustomItems)
         {
             Counts[item.ItemId] = manager->GetInventoryItemCount(item.ItemId)
@@ -188,6 +199,51 @@ public sealed unsafe class Plugin : IDalamudPlugin
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Adds up the crystals on the character and its retainers. The game remembers what each retainer held
+    /// when last opened (its own item search uses the same record), so this works away from a bell.
+    /// </summary>
+    private void ReadTotals(InventoryManager* manager)
+    {
+        Totals.Clear();
+        RetainersCounted = 0;
+        foreach (var id in Crystals.All)
+            Totals[id] = Counts.GetValueOrDefault(id);
+
+        // The record lags behind while a retainer is open, so read that one directly.
+        ulong openRetainer = 0;
+        var retainers = RetainerManager.Instance();
+        var live = manager->GetInventoryContainer(InventoryType.RetainerCrystals);
+        if (Condition[ConditionFlag.OccupiedSummoningBell] && retainers != null && live != null && live->IsLoaded)
+            openRetainer = retainers->LastSelectedRetainerId;
+
+        if (openRetainer != 0)
+        {
+            RetainersCounted++;
+            for (var i = 0; i < live->Size; i++)
+            {
+                var slot = live->GetInventorySlot(i);
+                if (slot != null && IsCrystal(slot->ItemId))
+                    Totals[slot->ItemId] += (int)slot->Quantity;
+            }
+        }
+
+        var finder = ItemFinderModule.Instance();
+        if (finder == null)
+            return;
+
+        foreach (var (retainerId, inventory) in finder->RetainerInventories)
+        {
+            if (retainerId == openRetainer || inventory.Value == null)
+                continue;
+
+            RetainersCounted++;
+            var quantities = inventory.Value->CrystalQuantities;
+            for (var i = 0; i < quantities.Length; i++)
+                Totals[FirstCrystalId + (uint)i] += quantities[i];
+        }
     }
 
     private void Raise(List<string> messages, bool full)

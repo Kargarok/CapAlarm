@@ -1,31 +1,6 @@
 [
   {
     "Author": "Kargarok",
-    "Name": "Cap Alarm",
-    "InternalName": "CapAlarm",
-    "AssemblyVersion": "1.3.0.0",
-    "Description": "Plays an alarm when a shard, crystal or cluster is close to its 9,999 cap, and again when it is full. You can also watch any other item. Open with /capalarm.",
-    "ApplicableVersion": "any",
-    "RepoUrl": "https://github.com/Kargarok/FFXIV-Plugins",
-    "Tags": [
-      "inventory",
-      "crystals",
-      "alarm"
-    ],
-    "DalamudApiLevel": 15,
-    "LoadRequiredState": 0,
-    "LoadSync": false,
-    "CanUnloadAsync": false,
-    "LoadPriority": 0,
-    "Punchline": "Warns you before shards, crystals and clusters overcap.",
-    "AcceptsFeedback": true,
-    "LastUpdate": 1798768312,
-    "DownloadLinkInstall": "https://raw.githubusercontent.com/Kargarok/FFXIV-Plugins/main/dist/CapAlarm-1.3.0.0.zip",
-    "DownloadLinkUpdate": "https://raw.githubusercontent.com/Kargarok/FFXIV-Plugins/main/dist/CapAlarm-1.3.0.0.zip",
-    "DownloadLinkTesting": "https://raw.githubusercontent.com/Kargarok/FFXIV-Plugins/main/dist/CapAlarm-1.3.0.0.zip"
-  },
-  {
-    "Author": "Kargarok",
     "Name": "Wondrous Odds",
     "InternalName": "WondrousOdds",
     "AssemblyVersion": "1.2.0.0",
@@ -48,5 +23,30 @@
     "DownloadLinkInstall": "https://raw.githubusercontent.com/Kargarok/FFXIV-Plugins/main/dist/WondrousOdds-1.2.0.0.zip",
     "DownloadLinkUpdate": "https://raw.githubusercontent.com/Kargarok/FFXIV-Plugins/main/dist/WondrousOdds-1.2.0.0.zip",
     "DownloadLinkTesting": "https://raw.githubusercontent.com/Kargarok/FFXIV-Plugins/main/dist/WondrousOdds-1.2.0.0.zip"
+  },
+  {
+    "Author": "Kargarok",
+    "Name": "Cap Alarm",
+    "InternalName": "CapAlarm",
+    "AssemblyVersion": "1.4.0.0",
+    "Description": "Plays an alarm when a shard, crystal or cluster is close to its 9,999 cap, and again when it is full. You can also watch any other item. Open with /capalarm.",
+    "ApplicableVersion": "any",
+    "RepoUrl": "https://github.com/Kargarok/FFXIV-Plugins",
+    "Tags": [
+      "inventory",
+      "crystals",
+      "alarm"
+    ],
+    "DalamudApiLevel": 15,
+    "LoadRequiredState": 0,
+    "LoadSync": false,
+    "CanUnloadAsync": false,
+    "LoadPriority": 0,
+    "Punchline": "Warns you before shards, crystals and clusters overcap.",
+    "AcceptsFeedback": true,
+    "LastUpdate": 1798901968,
+    "DownloadLinkInstall": "https://raw.githubusercontent.com/Kargarok/FFXIV-Plugins/main/dist/CapAlarm-1.4.0.0.zip",
+    "DownloadLinkUpdate": "https://raw.githubusercontent.com/Kargarok/FFXIV-Plugins/main/dist/CapAlarm-1.4.0.0.zip",
+    "DownloadLinkTesting": "https://raw.githubusercontent.com/Kargarok/FFXIV-Plugins/main/dist/CapAlarm-1.4.0.0.zip"
   }
 ]

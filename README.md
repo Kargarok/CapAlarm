@@ -21,6 +21,8 @@ Type `/capalarm` to open it.
 
 The tracker window shows the counts of everything you are tracking. It is off until you tick "Show the tracker window" in `/capalarm`, or type `/capalarm tracker`. It is hidden in duties unless you untick "Hide the tracker window in duties". The gear in its title bar opens the settings.
 
+The Total columns add up what you carry and what your retainers hold. They never set off the alarm. Each retainer's count is from the last time you opened it at a summoning bell. Untick "Show totals including retainers" to hide them.
+
 ## Wondrous Odds
 
 Open the Wondrous Tails book. The odds are at the bottom left, under the help text. Each row lists the chances of at least 1, 2 and 3 lines. Green is better than the shuffle average and orange is worse. There are no settings or commands.
