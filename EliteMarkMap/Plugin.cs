@@ -27,7 +27,7 @@ public sealed unsafe class Plugin : IDalamudPlugin
     [PluginService] private static IChatGui Chat { get; set; } = null!;
     [PluginService] private static IPluginLog Log { get; set; } = null!;
 
-    private sealed record Mark(string Name, uint MapId, uint TerritoryId, string Zone);
+    private sealed record Mark(uint NameId, string Name, uint MapId, uint TerritoryId, string Zone);
 
     private readonly Dictionary<uint, byte> eliteBills; // key item id -> the game's index for that bill
     private uint hoveredItem;
@@ -90,6 +90,7 @@ public sealed unsafe class Plugin : IDalamudPlugin
         }
 
         return new Mark(
+            target.Name.RowId,
             target.Name.Value.Singular.ExtractText(),
             map.RowId,
             map.TerritoryType.RowId,
@@ -102,8 +103,8 @@ public sealed unsafe class Plugin : IDalamudPlugin
         if (agent == null)
             return;
 
-        if (SpawnPoints.For(mark.TerritoryId).Count == 0)
-            Chat.Print($"{mark.Name} is in {mark.Zone}, but Elite Mark Map has no spawn spots for that zone yet.", "Elite Mark Map");
+        if (SpawnPoints.For(mark.NameId).Count == 0)
+            Chat.Print($"{mark.Name} is in {mark.Zone}, but Elite Mark Map has no spawn spots for it yet.", "Elite Mark Map");
 
         agent->OpenMap(mark.MapId, mark.TerritoryId, mark.Name, MapType.Centered);
         shown = mark;
@@ -150,7 +151,7 @@ public sealed unsafe class Plugin : IDalamudPlugin
         var own = agent->MapMarkerCount;
 
         // The game holds a limited number of markers, and its own come first.
-        var spots = SpawnPoints.For(mark.TerritoryId);
+        var spots = SpawnPoints.For(mark.NameId);
         var placed = spots.Count(spot => agent->AddMapMarker(SpawnPoints.ToWorld(spot, agent->SelectedMapSizeFactorFloat), SpotIcon));
         Log.Information(
             "{Mark}: placed {Placed} of {Total} spots on map {Map}. Game markers: {Before} before, {Own} after reset.",
